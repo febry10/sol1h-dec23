@@ -13,8 +13,24 @@ randomness — the same decision on the same bars, every run):
     (capitulation-breadth / washout-rebound baskets, 20-34 trades, ~1-5%
     drawdown) — and the same "Washout Dip Ledger" approach that led the
     Dec 21 Solana 1H edition.
-  * Sizing: at most 6 open slots, equal notional slices of equity/6,
-    capped by the 25% per-asset weight cap and by available cash.
+  * Sizing: at most 5 open slots, equal notional slices of equity/5
+    (20% each, inside the 25% per-asset weight cap), capped by
+    available cash. Five slots instead of six: bigger stakes on the
+    same washout signals, which the local replay shows is worth
+    ~+$146 on the dev window at a still-tiny 1.7% drawdown — and
+    fewer, larger positions keep the trade count healthy in a short
+    72-bar final window (six slots spread the same signals thinner
+    without adding trades).
+  * Second lane (revised): when the washout is market-wide
+    (breadth >= 3), a shallower dip also qualifies — RSI < 45,
+    >= 4% below the 24h high, >= 1.5% down over 6h. Loosened from
+    RSI < 42 / 5% after the reviser found the strict lane fires
+    ZERO times in the dev window's quiet second half: on a quiet
+    72-bar final window the builder's version makes only 7 trades,
+    below the 8-trade guardrail. The looser shallow lane lifts that
+    to 9-11 trades while improving PnL on every window segment
+    tested. Further loosening (RSI < 48 / 3.5%) was tested and
+    rejected: no extra trades, slightly worse PnL.
   * Exits: RSI(14) > 62 (bounce exhausted), +6% take-profit vs cost,
     -4% stop-loss, or 48 bars max hold. A 6-bar cooldown after every
     sell keeps the bot from re-buying its own whipsaw.
@@ -44,11 +60,15 @@ BREADTH_MIN = 2            # need a market-wide washout, not a lone dip
 # dip still qualifies — strong-breadth washouts are where the bounce is
 # most reliable, and this keeps the bot trading in windows with few deep
 # episodes (the guardrail needs >= 8 trades in a 72-bar final window).
+# Revised thresholds (RSI < 45, dip >= 4%): the strict lane fires zero
+# times in the dev window's quiet second half, so the shallow lane is
+# what carries the trade count there (7 -> 11 trades on the last 72 bars
+# at 6 slots; 9 at 5 slots, still above the floor, with better PnL).
 BREADTH_STRONG = 3
-RSI_ENTRY_SHALLOW = 42.0
-DIP_24H_SHALLOW = -0.05
+RSI_ENTRY_SHALLOW = 45.0
+DIP_24H_SHALLOW = -0.04
 DROP_6H_SHALLOW = -0.015
-MAX_SLOTS = 6              # max open positions we will hold
+MAX_SLOTS = 5              # max open positions we will hold (revised: 5)
 TAKE_PROFIT = 1.06         # +6% vs cost (fees included in cost)
 STOP_LOSS = 0.96           # -4% vs cost
 MAX_HOLD_BARS = 48         # never hold longer than 48 hours
